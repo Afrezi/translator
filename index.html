@@ -1114,6 +1114,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 8px;
             margin-bottom: 16px;
             border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 10px;
@@ -1125,6 +1126,40 @@
             font-size: 16px;
         }
 
+        .history-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .clear-history-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background-color: rgba(255, 107, 107, 0.1);
+            color: #ff8b8b;
+            border: 1px solid rgba(255, 107, 107, 0.28);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 12px;
+            font-weight: 500;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+        }
+
+        .clear-history-btn:hover:not(:disabled) {
+            background-color: rgba(255, 107, 107, 0.2);
+            border-color: rgba(255, 107, 107, 0.55);
+            color: #ffb3b3;
+        }
+
+        .clear-history-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
         .close-history {
             background: none;
             border: none;
@@ -1134,6 +1169,83 @@
             cursor: pointer;
             padding: 2px 6px;
             border-radius: 4px;
+        }
+
+        /* Native confirmation modal dialog */
+        dialog.confirm-dialog {
+            background-color: var(--bg-container);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            padding: 20px 22px;
+            max-width: 380px;
+            width: calc(100% - 32px);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+        }
+
+        dialog.confirm-dialog:modal {
+            overscroll-behavior: contain;
+        }
+
+        dialog.confirm-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(2px);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+
+        .confirm-dialog h1 {
+            margin: 0 0 8px 0;
+            font-size: 17px;
+            color: var(--text-strong);
+        }
+
+        .confirm-dialog p {
+            margin: 0 0 18px 0;
+            font-size: 13.5px;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        .confirm-dialog p strong {
+            color: var(--text-strong);
+        }
+
+        .confirm-dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .dialog-btn {
+            border-radius: 6px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 600;
+            font-family: var(--font-sans);
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.15s, border-color 0.15s;
+        }
+
+        .dialog-btn-cancel {
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            border-color: var(--border-subtle);
+        }
+
+        .dialog-btn-cancel:hover {
+            background-color: #383c44;
+            border-color: var(--border-strong);
+        }
+
+        .dialog-btn-danger {
+            background-color: #d94141;
+            color: #ffffff;
+        }
+
+        .dialog-btn-danger:hover {
+            background-color: #c23333;
         }
 
         .close-history:hover {
@@ -1239,6 +1351,7 @@
             .column-header,
             .history-btn,
             .history-sidebar,
+            .confirm-dialog,
             .copy-toast,
             .copy-code-btn {
                 display: none !important;
@@ -1357,10 +1470,27 @@
     <aside class="history-sidebar" id="historySidebar" aria-label="Riwayat Terjemahan">
         <div class="history-header">
             <h3>Riwayat Terjemahan</h3>
-            <button type="button" class="close-history" id="closeHistoryBtn" aria-label="Tutup riwayat">&times;</button>
+            <div class="history-header-actions">
+                <button type="button" class="clear-history-btn" id="clearAllHistoryBtn" command="show-modal" commandfor="clearHistoryDialog" disabled title="Hapus semua riwayat terjemahan">
+                    <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+                        <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                    </svg>
+                    <span>Hapus Semua</span>
+                </button>
+                <button type="button" class="close-history" id="closeHistoryBtn" aria-label="Tutup riwayat">&times;</button>
+            </div>
         </div>
         <div class="history-list scrollable" id="historyList"></div>
     </aside>
+
+    <dialog id="clearHistoryDialog" class="confirm-dialog" closedby="any" aria-labelledby="clearHistoryTitle">
+        <h1 id="clearHistoryTitle">Hapus semua riwayat?</h1>
+        <p>Semua <strong id="clearHistoryCount">0</strong> riwayat terjemahan akan dihapus permanen dan tidak bisa dikembalikan.</p>
+        <form method="dialog" class="confirm-dialog-actions">
+            <button type="submit" value="cancel" class="dialog-btn dialog-btn-cancel" autofocus>Batal</button>
+            <button type="submit" value="confirm" class="dialog-btn dialog-btn-danger">Hapus Semua</button>
+        </form>
+    </dialog>
 
     <div class="copy-toast" id="copyToast" role="status" aria-live="polite"></div>
 
@@ -1391,6 +1521,9 @@
 
         const historySidebar = document.getElementById('historySidebar');
         const historyListEl = document.getElementById('historyList');
+        const clearAllHistoryBtn = document.getElementById('clearAllHistoryBtn');
+        const clearHistoryDialog = document.getElementById('clearHistoryDialog');
+        const clearHistoryCountEl = document.getElementById('clearHistoryCount');
         const translatedDiv = document.getElementById('translatedText');
         const translatedContent = document.getElementById('translatedContent');
         const translateButton = document.getElementById('translateButton');
@@ -2375,6 +2508,8 @@
         function renderHistory() {
             const history = loadHistory();
             historyListEl.textContent = '';
+            clearAllHistoryBtn.disabled = history.length === 0;
+            clearHistoryCountEl.textContent = String(history.length);
 
             if (history.length === 0) {
                 const empty = document.createElement('div');
@@ -2447,6 +2582,12 @@
             const history = loadHistory().filter(item => item.id !== id);
             persistHistory(history);
             renderHistory();
+        }
+
+        function clearAllHistory() {
+            persistHistory([]);
+            renderHistory();
+            showToast('Semua riwayat berhasil dihapus');
         }
 
         // ============================================================
@@ -2558,14 +2699,50 @@
             historySidebar.classList.remove('open');
         });
 
+        // Fallback untuk browser yang belum mendukung Invoker Commands (command="show-modal")
+        if (!('commandForElement' in HTMLButtonElement.prototype)) {
+            clearAllHistoryBtn.addEventListener('click', () => {
+                if (!clearAllHistoryBtn.disabled && !clearHistoryDialog.open) {
+                    clearHistoryDialog.showModal();
+                }
+            });
+        }
+
+        // Fallback light dismiss untuk browser yang belum mendukung <dialog closedby="any">
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+            const isOutsideDialog = (e, dialog) => {
+                const r = dialog.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let pressedOutside = false;
+            clearHistoryDialog.addEventListener('pointerdown', (e) => {
+                pressedOutside = isOutsideDialog(e, clearHistoryDialog);
+            });
+            clearHistoryDialog.addEventListener('pointerup', (e) => {
+                if (pressedOutside && isOutsideDialog(e, clearHistoryDialog)) {
+                    clearHistoryDialog.close();
+                }
+            });
+        }
+
+        clearHistoryDialog.addEventListener('close', () => {
+            const choice = clearHistoryDialog.returnValue;
+            clearHistoryDialog.returnValue = '';
+            if (choice === 'confirm') {
+                clearAllHistory();
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && historySidebar.classList.contains('open')) {
+            if (e.key === 'Escape' && !clearHistoryDialog.open && historySidebar.classList.contains('open')) {
                 historySidebar.classList.remove('open');
             }
         });
 
         document.addEventListener('click', (e) => {
             if (
+                !clearHistoryDialog.open &&
+                !clearHistoryDialog.contains(e.target) &&
                 !historySidebar.contains(e.target) &&
                 !document.getElementById('historyToggleBtn').contains(e.target) &&
                 historySidebar.classList.contains('open')
