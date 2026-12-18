@@ -294,6 +294,11 @@
             transition: border-color 0.2s;
         }
 
+        textarea::placeholder {
+            color: #7d8594;
+            opacity: 1;
+        }
+
         @media (max-width: 767px) {
             textarea {
                 padding: 12px;
@@ -460,7 +465,7 @@
             background-color: var(--bg-output);
             border: 1px solid var(--border-subtle);
             border-radius: 8px;
-            padding: 20px 24px 56px 24px;
+            padding: 14px 16px 56px 16px;
             overflow-y: auto;
             overflow-x: hidden;
             overscroll-behavior: contain;
@@ -484,17 +489,21 @@
             background-color: #253631;
         }
 
-        #translatedText.raw-view {
+        #translatedText.raw-view.has-result #translatedContent {
             white-space: pre-wrap;
             font-family: var(--font-mono);
-            font-size: 13.2px;
+            font-size: 13.5px;
             line-height: 1.6;
         }
 
         @media (max-width: 767px) {
             #translatedText {
-                padding: 15px 16px 56px 16px;
+                padding: 12px 12px 56px 12px;
                 font-size: 14px;
+            }
+
+            .placeholder-text {
+                font-size: 13.5px;
             }
         }
 
@@ -505,8 +514,12 @@
         }
 
         .placeholder-text {
+            display: block;
             color: #7d8594;
-            font-style: italic;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 1.6;
+            font-style: normal;
         }
 
         .status-message {
@@ -1451,11 +1464,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="translatedText" class="scrollable" tabindex="0" title="Klik area ini untuk menyalin hasil terjemahan">
-                    <div id="translatedContent" class="markdown-body">
-                        <span class="placeholder-text">Hasil terjemahan akan tampil rapi di sini...</span>
-                    </div>
-                </div>
+                <div id="translatedText" class="scrollable" tabindex="0" title="Klik area ini untuk menyalin hasil terjemahan"><div id="translatedContent" class="markdown-body"><span class="placeholder-text">Hasil terjemahan akan tampil di sini...</span></div></div>
             </div>
         </div>
     </div>
@@ -2245,7 +2254,7 @@
                 translatedContent.textContent = '';
                 const ph = document.createElement('span');
                 ph.className = 'placeholder-text';
-                ph.textContent = 'Hasil terjemahan akan tampil rapi di sini...';
+                ph.textContent = 'Hasil terjemahan akan tampil di sini...';
                 translatedContent.appendChild(ph);
                 return;
             }
